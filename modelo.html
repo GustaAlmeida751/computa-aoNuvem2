@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Teste S3 - Firestore Save/Read</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; padding: 0 20px; }
+  h1 { font-size: 20px; }
+  input { display: block; width: 100%; margin-bottom: 10px; padding: 8px; box-sizing: border-box; }
+  button { padding: 8px 16px; margin-right: 8px; margin-bottom: 20px; cursor: pointer; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  #status { font-size: 13px; color: #555; margin-bottom: 15px; }
+</style>
+</head>
+<body>
+
+<h1>Teste S3 — Firestore (save/read)</h1>
+<p id="status">Pronto.</p>
+
+<h3>Salvar nova musica</h3>
+<input id="nome" placeholder="música">
+<input id="curso" placeholder="artista">
+<input id="curso2" placeholder="gênero">
+<input id="idade" type="number" placeholder="ano de lançamento">
+
+<button onclick="salvarMusica()">Salvar</button>
+
+<h3>Alunos cadastrados</h3>
+<button onclick="listarMusicas()">Listar</button>
+<ul id="lista"></ul>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // Import the functions you need from the SDKs you need
+
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyAhfih0yfrK5wqKZqkhZtBb-sQDi1GXwZU",
+  authDomain: "nuvem2gustavo.firebaseapp.com",
+  projectId: "nuvem2gustavo",
+  storageBucket: "nuvem2gustavo.firebasestorage.app",
+  messagingSenderId: "619335162266",
+  appId: "1:619335162266:web:35192cb7fcb7a543ff0223"
+};
+
+// Initialize Firebase
+
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const status = document.getElementById("status");
+
+  window.salvarMusica = async function () {
+    const música = document.getElementById("nome").value;
+    const lançamento = Number(document.getElementById("idade").value);
+    const artista = document.getElementById("curso").value;
+    const gênero = document.getElementById("curso2").value;
+
+    if (!música || !gênero || !artista) {
+      status.textContent = "Preencha musica, gênero e artista antes de salvar.";
+      return;
+    }
+
+    try {
+      status.textContent = "Salvando...";
+      await addDoc(collection(db, "playlist"), {música, lançamento, artista, gênero });
+      status.textContent = "Aluno salvo com sucesso.";
+      document.getElementById("nome").value = "";
+      document.getElementById("idade").value = "";
+      document.getElementById("curso").value = "";
+      document.getElementById("curso2").value = "";
+    } catch (erro) {
+      status.textContent = "Erro ao salvar: " + erro.message;
+      console.error(erro);
+    }
+  };
+
+  window.listarMusicas = async function () {
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+    status.textContent = "Carregando...";
+
+    try {
+      const querySnapshot = await getDocs(collection(db, "playlist"));
+      querySnapshot.forEach((doc) => {
+        const d = doc.data();
+        const item = document.createElement("li");
+        item.textContent = `${d.música} — ${d.lançamento} — ${d.artista}— ${d.gênero}`;
+        lista.appendChild(item);
+      });
+      status.textContent = `${querySnapshot.size} musicas carregado(s).`;
+    } catch (erro) {
+      status.textContent = "Erro ao listar: " + erro.message;
+      console.error(erro);
+    }
+  };
+</script>
+
+</body>
+</html>
